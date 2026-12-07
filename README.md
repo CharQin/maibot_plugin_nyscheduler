@@ -14,6 +14,9 @@
 
 ## 安装
 
+发布页：[CharQin/maibot_plugin_nyscheduler](https://github.com/CharQin/maibot_plugin_nyscheduler/releases/tag/v1.0.1)  
+安装包：[maibot_nyscheduler-1.0.1.zip](https://github.com/CharQin/maibot_plugin_nyscheduler/releases/download/v1.0.1/maibot_nyscheduler-1.0.1.zip)
+
 1. 将 `maibot_nyscheduler` 文件夹放入麦麦插件目录（通常为 `data/plugins/`）。
 2. 在麦麦 WebUI 的插件配置页填写「推送群组」「管理员账号」「全局推送时间」等配置。
 3. 保存并重载插件；日志显示已启动定时任务即表示成功。
@@ -144,6 +147,7 @@ python -m unittest maibot_plugin_nyscheduler.tests.test_content maibot_plugin_ny
 - 本项目遵循上游 AGPL-3.0 许可证，详见 `LICENSE`。
 
 移植基线：MaiBot 1.4.9、MaiBot Plugin SDK 2.23.0。未使用真实 QQ 账号做线上推送测试；上线前请先用 `/新闻管理 push` 验证目标群与适配器权限。
+
 
 
 
