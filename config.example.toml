@@ -1,0 +1,48 @@
+# 每日定时推送插件默认配置
+# 此文件用于说明配置结构；实际配置由麦麦在插件目录生成 config.toml。
+
+[plugin]                         # 基本设置
+enabled = true                   # 是否启用插件
+config_version = "1.0.1"         # 配置版本，请勿手动修改
+admins = []                      # 管理员账号，例如 ["123456789", "qq:123456789"]
+
+[delivery]                       # 推送与网络
+groups = ["qq:123456789"]        # 推送群组；也支持只填群号或 qq:群号:机器人QQ号
+api_key = ""                     # 全局接口密钥，留空表示不附加 apikey
+timeout = 30                     # 请求超时秒数，范围 5～300
+
+[schedule]                       # 定时计划
+timezone = "Asia/Shanghai"       # 任务时区，建议保持北京时间
+push_time = "08:00"              # 全局推送时间，支持 08:00,12:00,18:00
+
+[news]                           # 每日 60 秒新闻
+enabled = true                   # 是否自动推送新闻
+push_time = ""                   # 独立推送时间；留空跟随全局
+format = "image"                 # 返回格式：text（文本）或 image（图片）
+api = "https://api.nycnm.cn/api/v2/60s"
+
+[moyu]                           # 摸鱼日历
+enabled = true
+push_time = ""
+format = "image"
+api = "https://api.nycnm.cn/api/v2/moyu"
+
+[gold]                           # 今日金价
+enabled = true
+push_time = ""
+format = "image"
+api = "https://api.nycnm.cn/api/v2/jinjia"
+
+[ai]                             # AI 资讯
+enabled = true
+push_time = ""
+format = "image"
+api = "https://api.nycnm.cn/api/v2/aizixun"
+# AI 资讯自动推送会跳过星期日和星期一
+
+[history]                        # 历史今日
+enabled = true
+push_time = ""
+format = "image"
+api = "https://api.nycnm.cn/api/v2/history"
+

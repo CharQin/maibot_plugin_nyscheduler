@@ -1,0 +1,4 @@
+# MaiBot 每日定时推送插件依赖
+aiohttp>=3.9,<4
+pydantic>=2.11.7,<3
+tzdata>=2024.1
