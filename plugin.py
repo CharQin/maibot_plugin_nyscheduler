@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import re
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -48,6 +49,8 @@ PUBLIC_TO_ITEM = {
 }
 PUBLIC_LOOKUP = {name.casefold(): item for name, item in PUBLIC_TO_ITEM.items()}
 MANAGER_LOOKUP = {name.casefold(): item for name, item in MANAGER_TO_ITEM.items()}
+COMMAND_DEDUPE_SECONDS = 5.0
+COMMAND_DEDUPE_MAX_ENTRIES = 512
 
 _NAMES = sorted(
     {"定时推送帮助", *MANAGER_TO_ITEM, *PUBLIC_TO_ITEM},
@@ -150,6 +153,7 @@ class NYSchedulerPlugin(MaiBotPlugin):
         self.deliverer: Deliverer | None = None
         self.tasks: dict[str, asyncio.Task] = {}
         self._delivery_lock = asyncio.Lock()
+        self._recent_commands: dict[tuple[str, ...], float] = {}
 
     async def on_load(self) -> None:
         self.client = ContentClient(self.ctx.logger)
@@ -379,6 +383,48 @@ class NYSchedulerPlugin(MaiBotPlugin):
             lines.extend(self._item_status(item).splitlines())
         return "\n".join(lines)
 
+    @staticmethod
+    def _command_dedupe_key(
+        *,
+        stream_id: str,
+        user_id: str,
+        platform: str,
+        verb: str,
+        args: str,
+        message: Any,
+    ) -> tuple[str, ...]:
+        """构造同一条命令消息的短窗口幂等键。"""
+        data = _mapping(message)
+        message_id = str(data.get("message_id") or "").strip()
+        account_id = str(data.get("account_id") or "").strip()
+        session_id = str(data.get("session_id") or stream_id or "").strip()
+        common = (
+            str(platform or "").strip(),
+            session_id,
+            str(user_id or "").strip(),
+            account_id,
+        )
+        if message_id:
+            return ("message", message_id, *common)
+        return ("fallback", verb.casefold(), args.casefold(), *common)
+
+    def _claim_command(self, key: tuple[str, ...]) -> bool:
+        """首次处理命令时登记；宿主短时间重复投递同一消息时返回 False。"""
+        now = time.monotonic()
+        previous = self._recent_commands.get(key)
+        if previous is not None and now - previous < COMMAND_DEDUPE_SECONDS:
+            return False
+
+        if len(self._recent_commands) >= COMMAND_DEDUPE_MAX_ENTRIES:
+            cutoff = now - COMMAND_DEDUPE_SECONDS
+            self._recent_commands = {
+                item_key: claimed_at
+                for item_key, claimed_at in self._recent_commands.items()
+                if claimed_at >= cutoff
+            }
+        self._recent_commands[key] = now
+        return True
+
     async def _handle_management(
         self, key: str, verb: str, operation: str, stream_id: str
     ) -> str:
@@ -421,6 +467,17 @@ class NYSchedulerPlugin(MaiBotPlugin):
         verb, args = command_parts(message, matched_groups or {})
         if not verb:
             return False, "", False
+        dedupe_key = self._command_dedupe_key(
+            stream_id=stream_id,
+            user_id=user_id,
+            platform=platform,
+            verb=verb,
+            args=args,
+            message=message,
+        )
+        if not self._claim_command(dedupe_key):
+            self.ctx.logger.debug("忽略短时间内的重复命令：%s", dedupe_key)
+            return True, None, True
         answer = ""
         try:
             if verb == "定时推送帮助":

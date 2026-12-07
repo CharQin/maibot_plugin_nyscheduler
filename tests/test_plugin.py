@@ -1,5 +1,6 @@
 """离线单元测试：不访问外网，不连接真实 QQ。"""
 
+import asyncio
 import base64
 import json
 import tomllib
@@ -7,6 +8,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from maibot_sdk.config import generate_plugin_config_schema
 from maibot_sdk.context import PluginContext, PluginPaths
@@ -88,7 +90,7 @@ class ConfigTests(unittest.TestCase):
             Settings,
             plugin_id="local.nyscheduler",
             plugin_name="每日定时推送",
-            plugin_version="1.0.1",
+            plugin_version="1.0.2",
         )
         sections = schema["sections"]
         self.assertEqual(sections["plugin"]["title"], "基本设置")
@@ -102,7 +104,7 @@ class ConfigTests(unittest.TestCase):
             Settings,
             plugin_id="local.nyscheduler",
             plugin_name="每日定时推送",
-            plugin_version="1.0.1",
+            plugin_version="1.0.2",
         )
         for section_name, section in schema["sections"].items():
             self.assertTrue(
@@ -202,7 +204,7 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(self.plugin.on_unload)
         self.plugin.client = FakeContentClient()
 
-    async def cmd(self, text, user="12345"):
+    async def cmd(self, text, user="12345", message_id=None):
         group = COMMAND_RE.fullmatch(text).groupdict()
         message = {
             "account_id": "10000",
@@ -210,6 +212,8 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
             "message_info": {"user_info": {"user_id": user, "user_name": "测试用户"}},
             "raw_message": [{"type": "text", "data": text}],
         }
+        if message_id:
+            message["message_id"] = message_id
         return await self.plugin.command("stream-current", user, "qq", group, message)
 
     async def test_public_text_and_image(self):
@@ -237,6 +241,41 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
         self.plugin.config.ai.format = "text"
         await self.cmd("/ai资讯")
         self.assertIn("测试内容", self.host.sent[-1][1])
+
+    async def test_duplicate_message_id_is_sent_once(self):
+        self.plugin.config.news.format = "text"
+        await self.cmd("/新闻", message_id="platform-message-1")
+        await self.cmd("/新闻", message_id="platform-message-1")
+        self.assertEqual(len(self.host.sent), 1)
+
+    async def test_different_message_ids_are_not_deduplicated(self):
+        self.plugin.config.news.format = "text"
+        await self.cmd("/新闻", message_id="platform-message-1")
+        await self.cmd("/新闻", message_id="platform-message-2")
+        self.assertEqual(len(self.host.sent), 2)
+    async def test_concurrent_duplicate_message_is_sent_once(self):
+        self.plugin.config.news.format = "text"
+        await asyncio.gather(
+            self.cmd("/新闻", message_id="platform-message-concurrent"),
+            self.cmd("/新闻", message_id="platform-message-concurrent"),
+        )
+        self.assertEqual(len(self.host.sent), 1)
+
+    async def test_duplicate_without_message_id_uses_short_window(self):
+        self.plugin.config.news.format = "text"
+        await self.cmd("/新闻")
+        await self.cmd("/新闻")
+        self.assertEqual(len(self.host.sent), 1)
+
+    async def test_same_query_after_window_is_allowed(self):
+        self.plugin.config.news.format = "text"
+        with patch(
+            "maibot_plugin_nyscheduler.plugin.time.monotonic",
+            side_effect=[100.0, 106.0],
+        ):
+            await self.cmd("/新闻")
+            await self.cmd("/新闻")
+        self.assertEqual(len(self.host.sent), 2)
 
     def test_targets(self):
         self.assertEqual(parse_target("123").group_id, "123")

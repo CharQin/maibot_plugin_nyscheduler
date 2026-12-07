@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "id": "local.nyscheduler",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": "每日定时推送",
   "description": "MaiBot 定时推送插件：每日 60 秒新闻、摸鱼日历、今日金价、AI 资讯与历史今日，支持群组定时推送、手动推送和聊天查询。",
   "author": {

@@ -78,7 +78,7 @@ class PluginSection(PluginConfigBase):
     config_version: str = option(
         "配置版本",
         "由插件自动维护，请勿手动修改。",
-        default="1.0.1",
+        default="1.0.2",
         hidden=True,
         disabled=True,
     )

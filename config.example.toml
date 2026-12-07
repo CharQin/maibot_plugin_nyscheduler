@@ -3,7 +3,7 @@
 
 [plugin]                         # 基本设置
 enabled = true                   # 是否启用插件
-config_version = "1.0.1"         # 配置版本，请勿手动修改
+config_version = "1.0.2"         # 配置版本，请勿手动修改
 admins = []                      # 管理员账号，例如 ["123456789", "qq:123456789"]
 
 [delivery]                       # 推送与网络

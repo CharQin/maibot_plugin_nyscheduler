@@ -1,6 +1,6 @@
 # 每日定时推送（MaiBot 版）
 
-当前版本：v1.0.1
+当前版本：v1.0.2
 
 这是 `astrbot_plugin_nyscheduler` 的 MaiBot 移植版，保留原作的五类内容与全部命令：
 
@@ -14,8 +14,8 @@
 
 ## 安装
 
-发布页：[CharQin/maibot_plugin_nyscheduler](https://github.com/CharQin/maibot_plugin_nyscheduler/releases/tag/v1.0.1)  
-安装包：[maibot_nyscheduler-1.0.1.zip](https://github.com/CharQin/maibot_plugin_nyscheduler/releases/download/v1.0.1/maibot_nyscheduler-1.0.1.zip)
+发布页：[CharQin/maibot_plugin_nyscheduler](https://github.com/CharQin/maibot_plugin_nyscheduler/releases/tag/v1.0.2)<br>
+安装包：[maibot_nyscheduler-1.0.2.zip](https://github.com/CharQin/maibot_plugin_nyscheduler/releases/download/v1.0.2/maibot_nyscheduler-1.0.2.zip)
 
 1. 将 `maibot_nyscheduler` 文件夹放入麦麦插件目录（通常为 `data/plugins/`）。
 2. 在麦麦 WebUI 的插件配置页填写「推送群组」「管理员账号」「全局推送时间」等配置。
@@ -42,6 +42,10 @@
 - `stream:MaiBot聊天流ID`：直接指定已有聊天流，适合非 QQ 平台或特殊调试
 
 原 AstrBot 的 `机器人名称:GroupMessage:群号` 不能直接沿用，请改成上面的 MaiBot 格式。
+
+## 迁移注意事项
+
+同一个 QQ 账号不能同时启用 AstrBot 原版 `astrbot_plugin_nyscheduler` 和本 MaiBot 移植版。两个插件都会监听相同指令，并对同一条消息各发送一次，看起来就像插件重复发送。迁移时请停用或移除 AstrBot 中的原插件，只保留 MaiBot 版本运行。
 
 ## 聊天命令
 
