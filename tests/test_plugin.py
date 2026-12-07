@@ -12,7 +12,7 @@ from maibot_sdk.config import generate_plugin_config_schema
 from maibot_sdk.context import PluginContext, PluginPaths
 from pydantic import ValidationError
 
-from maibot_nyscheduler.content import (
+from ..content import (
     _error_detail,
     _find_image_url,
     _json_error,
@@ -20,10 +20,10 @@ from maibot_nyscheduler.content import (
     extract_text,
     format_news,
 )
-from maibot_nyscheduler.plugin import COMMAND_RE, create_plugin
-from maibot_nyscheduler.schedule import next_push_at, parse_time_spec
-from maibot_nyscheduler.settings import Settings
-from maibot_nyscheduler.targets import _stream_from_result, parse_target
+from ..plugin import COMMAND_RE, create_plugin
+from ..schedule import next_push_at, parse_time_spec
+from ..settings import Settings
+from ..targets import _stream_from_result, parse_target
 
 ROOT = Path(__file__).resolve().parents[1]
 

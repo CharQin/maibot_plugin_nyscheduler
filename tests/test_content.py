@@ -6,7 +6,8 @@ from unittest.mock import patch
 
 from aiohttp import web
 
-from maibot_nyscheduler.content import ContentClient, ContentError, ContentSource
+from .. import content as content_module
+from ..content import ContentClient, ContentError, ContentSource
 
 
 class ContentClientTests(unittest.IsolatedAsyncioTestCase):
@@ -66,7 +67,7 @@ class ContentClientTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_http_and_business_error_are_readable(self):
-        with patch("maibot_nyscheduler.content._RETRIES", 1):
+        with patch.object(content_module, "_RETRIES", 1):
             with self.assertRaisesRegex(ContentError, "缺少必要的 apikey 参数"):
                 await self.client.fetch_text(self.source("/forbidden"))
             with self.assertRaisesRegex(ContentError, "业务失败"):

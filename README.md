@@ -120,6 +120,15 @@
 
 AI 资讯自动推送会跳过星期日和星期一；公开查询和管理员手动推送不受此限制。
 
+## 本地测试
+
+在 MaiBot SDK 可导入的 Python 环境中运行：
+
+```bash
+python -m unittest maibot_plugin_nyscheduler.tests.test_content maibot_plugin_nyscheduler.tests.test_plugin -v
+```
+
+测试不会连接真实 QQ；内容接口测试使用本机临时 HTTP 服务。
 ## 数据与升级
 
 - 本插件不保存内容缓存，每次推送都实时请求接口。
@@ -135,5 +144,6 @@ AI 资讯自动推送会跳过星期日和星期一；公开查询和管理员�
 - 本项目遵循上游 AGPL-3.0 许可证，详见 `LICENSE`。
 
 移植基线：MaiBot 1.4.9、MaiBot Plugin SDK 2.23.0。未使用真实 QQ 账号做线上推送测试；上线前请先用 `/新闻管理 push` 验证目标群与适配器权限。
+
 
 
