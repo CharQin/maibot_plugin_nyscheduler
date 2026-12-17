@@ -1,6 +1,6 @@
 # 每日定时推送（MaiBot 版）
 
-当前版本：v1.0.2
+当前版本：v1.0.3
 
 这是 `astrbot_plugin_nyscheduler` 的 MaiBot 移植版，保留原作的五类内容与全部命令：
 
@@ -14,8 +14,8 @@
 
 ## 安装
 
-发布页：[CharQin/maibot_plugin_nyscheduler](https://github.com/CharQin/maibot_plugin_nyscheduler/releases/tag/v1.0.2)<br>
-安装包：[maibot_nyscheduler-1.0.2.zip](https://github.com/CharQin/maibot_plugin_nyscheduler/releases/download/v1.0.2/maibot_nyscheduler-1.0.2.zip)
+发布页：[CharQin/maibot_plugin_nyscheduler](https://github.com/CharQin/maibot_plugin_nyscheduler/releases/tag/v1.0.3)<br>
+安装包：[maibot_nyscheduler-1.0.3.zip](https://github.com/CharQin/maibot_plugin_nyscheduler/releases/download/v1.0.3/maibot_nyscheduler-1.0.3.zip)
 
 1. 将 `maibot_nyscheduler` 文件夹放入麦麦插件目录（通常为 `data/plugins/`）。
 2. 在麦麦 WebUI 的插件配置页填写「推送群组」「管理员账号」「全局推送时间」等配置。
@@ -69,7 +69,7 @@
 
 ### 管理员命令
 
-先在「基本设置 → 管理员账号」填写 QQ 号或 `平台:用户ID`。管理命令如下：
+先在「基本设置 → 管理员账号」填写 QQ 号（纯账号仅匹配 QQ 平台）或 `平台:用户ID`（非 QQ 平台必须带平台前缀）。管理命令如下：
 
 ```text
 /新闻管理 status

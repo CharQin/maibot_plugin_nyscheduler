@@ -90,7 +90,7 @@ class ConfigTests(unittest.TestCase):
             Settings,
             plugin_id="local.nyscheduler",
             plugin_name="每日定时推送",
-            plugin_version="1.0.2",
+            plugin_version="1.0.3",
         )
         sections = schema["sections"]
         self.assertEqual(sections["plugin"]["title"], "基本设置")
@@ -104,7 +104,7 @@ class ConfigTests(unittest.TestCase):
             Settings,
             plugin_id="local.nyscheduler",
             plugin_name="每日定时推送",
-            plugin_version="1.0.2",
+            plugin_version="1.0.3",
         )
         for section_name, section in schema["sections"].items():
             self.assertTrue(
@@ -131,6 +131,10 @@ class ConfigTests(unittest.TestCase):
             Settings.model_validate({"delivery": {"groups": ["bad"]}})
         with self.assertRaises(ValidationError):
             Settings.model_validate({"news": {"api": "ftp://example.test"}})
+        with self.assertRaises(ValidationError):
+            Settings.model_validate({"plugin": {"admins": [":12345"]}})
+        with self.assertRaises(ValidationError):
+            Settings.model_validate({"plugin": {"admins": ["qq:"]}})
 
 
 class ScheduleAndContentTests(unittest.TestCase):
@@ -204,17 +208,19 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(self.plugin.on_unload)
         self.plugin.client = FakeContentClient()
 
-    async def cmd(self, text, user="12345", message_id=None):
+    async def cmd(self, text, user="12345", platform="qq", message_id=None):
         group = COMMAND_RE.fullmatch(text).groupdict()
         message = {
             "account_id": "10000",
-            "platform": "qq",
+            "platform": platform,
             "message_info": {"user_info": {"user_id": user, "user_name": "测试用户"}},
             "raw_message": [{"type": "text", "data": text}],
         }
         if message_id:
             message["message_id"] = message_id
-        return await self.plugin.command("stream-current", user, "qq", group, message)
+        return await self.plugin.command(
+            "stream-current", user, platform, group, message
+        )
 
     async def test_public_text_and_image(self):
         self.plugin.config.news.format = "text"
@@ -230,6 +236,38 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
     async def test_admin_required(self):
         await self.cmd("/新闻管理 status", user="99999")
         self.assertIn("仅限插件配置中的管理员", self.host.sent[-1][1])
+
+    async def test_bare_admin_only_matches_qq_platform(self):
+        await self.cmd("/新闻管理 status", user="12345", platform="telegram")
+        self.assertIn("仅限插件配置中的管理员", self.host.sent[-1][1])
+
+        await self.cmd("/新闻管理 push", user="12345", platform="discord")
+        self.assertIn("仅限插件配置中的管理员", self.host.sent[-1][1])
+        self.assertEqual(self.host.images, [])
+
+        await self.cmd("/新闻管理 status", user="12345", platform="")
+        self.assertIn("仅限插件配置中的管理员", self.host.sent[-1][1])
+
+        await self.cmd("/新闻管理 status", user="12345", platform="QQ")
+        self.assertIn("每日定时推送 · 运行状态", self.host.sent[-1][1])
+
+    async def test_platform_prefixed_admin_requires_exact_platform(self):
+        self.plugin.config.plugin.admins = [
+            "telegram:54321",
+            "matrix:@alice:example.org",
+        ]
+        await self.cmd("/新闻管理 status", user="54321", platform="qq")
+        self.assertIn("仅限插件配置中的管理员", self.host.sent[-1][1])
+
+        await self.cmd("/新闻管理 status", user="54321", platform="Telegram")
+        self.assertIn("每日定时推送 · 运行状态", self.host.sent[-1][1])
+
+        await self.cmd(
+            "/新闻管理 status",
+            user="@alice:example.org",
+            platform="matrix",
+        )
+        self.assertIn("每日定时推送 · 运行状态", self.host.sent[-1][1])
 
     async def test_manual_push_resolves_group_and_sends(self):
         await self.cmd("/新闻管理 push")

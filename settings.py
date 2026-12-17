@@ -78,14 +78,14 @@ class PluginSection(PluginConfigBase):
     config_version: str = option(
         "配置版本",
         "由插件自动维护，请勿手动修改。",
-        default="1.0.2",
+        default="1.0.3",
         hidden=True,
         disabled=True,
     )
     admins: list[str] = option(
         "管理员账号",
-        "允许执行状态查询、手动推送和更新预览的账号。填写 QQ 号，或使用 平台:用户ID 格式。",
-        hint="每行一个，例如 123456789 或 qq:123456789。留空时仅关闭管理命令，不影响公开查询和定时推送。",
+        "允许执行状态查询、手动推送和更新预览的账号。纯账号默认仅匹配 QQ 平台；其他平台请使用 平台:用户ID 格式。",
+        hint="每行一个，例如 123456789（仅匹配 QQ）或 qq:123456789、telegram:123456789。留空时仅关闭管理命令，不影响公开查询和定时推送。",
         default_factory=list,
     )
 
@@ -99,6 +99,12 @@ class PluginSection(PluginConfigBase):
                 continue
             if any(char.isspace() for char in text):
                 raise ValueError("管理员账号中不能包含空白字符。")
+            if ":" in text:
+                platform_part, uid_part = text.split(":", 1)
+                if not platform_part or not uid_part:
+                    raise ValueError(
+                        "带平台前缀的管理员账号格式应为 平台:用户ID，平台和用户ID均不能为空。"
+                    )
             if text not in result:
                 result.append(text)
         return result

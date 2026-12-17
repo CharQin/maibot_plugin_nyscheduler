@@ -336,13 +336,24 @@ class NYSchedulerPlugin(MaiBotPlugin):
         return await self.client.fetch_text(self._source(key))
 
     def _is_admin(self, platform: str, user_id: str) -> bool:
+        normalized_platform = str(platform or "").strip().casefold()
         uid = str(user_id or "").strip()
-        if not uid:
+        if not normalized_platform or not uid:
             return False
-        full = f"{platform}:{uid}" if platform else uid
         for item in self.config.plugin.admins:
             candidate = str(item or "").strip()
-            if candidate == uid or candidate.casefold() == full.casefold():
+            if not candidate:
+                continue
+            if ":" in candidate:
+                admin_platform, admin_uid = candidate.split(":", 1)
+                admin_platform = admin_platform.strip().casefold()
+                admin_uid = admin_uid.strip()
+            else:
+                admin_platform = "qq"
+                admin_uid = candidate
+            if not admin_platform or not admin_uid:
+                continue
+            if admin_platform == normalized_platform and admin_uid == uid:
                 return True
         return False
 
